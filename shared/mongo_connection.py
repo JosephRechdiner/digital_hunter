@@ -3,6 +3,9 @@ from logging import Logger
 from shared.logger import log_event
 
 class MongoManager:
+    """
+    Acts as MongoDb manager, Responsible for CRUD actions as well
+    """
     def __init__(self, mongo_uri: str, logger: Logger):
         self.logger = logger
         try:
@@ -15,6 +18,9 @@ class MongoManager:
             raise
     
     def insert_document(self, database_name: str, collection_name: str, document: dict):
+        """
+        Inserts one document
+        """
         try:
             database = self.client[database_name]
             collection = database[collection_name]
@@ -26,6 +32,9 @@ class MongoManager:
             self.logger.error(f'Could not insert document to {database_name}, Error: {str(e)}')
 
     def update_document(self, database_name: str, collection_name: str, entity_id: str, document: dict):
+        """
+        Updates one document
+        """
         try:
             database = self.client[database_name]
             collection = database[collection_name]
