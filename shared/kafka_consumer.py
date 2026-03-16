@@ -65,4 +65,6 @@ class KafkaConsumer:
         """
         Stops consumer listening
         """
+        log_event(level='INFO', message='Consumer is shutting down...')
+        self.logger.info(f'Consumer is shutting down...')
         self.consumer.close()
