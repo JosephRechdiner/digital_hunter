@@ -7,9 +7,9 @@ class KafkaConsumer:
     """
     Acts as kafka consumer manager, Resposible for consumer initialization and listening process handling
     """
-    def __init__(self, bootstrap_servers: str, group_id: str, logger: Logger):
-        self.topics = ['Intel', 'Attack', 'Damage']
+    def __init__(self, bootstrap_servers: str, topic: str, group_id: str, logger: Logger):
         self.bootstrap_servers = bootstrap_servers
+        self.topic = topic
         self.group_id = group_id
         self.logger = logger
         self.is_running = True
@@ -31,7 +31,7 @@ class KafkaConsumer:
         """
         Starts consumer listening and sends event to callback function
         """
-        self.consumer.subscribe(self.topics)
+        self.consumer.subscribe([self.topic])
         log_event(level='INFO', message='Consumer subscription to topics has made successfuly')
         self.logger.info(f'Consumer subscription to topics has made successfuly, listening...')
         
@@ -53,7 +53,6 @@ class KafkaConsumer:
                     self.logger.error(f'Consumer connection has failed, Error: {str(e)}')
                 
                 try:
-                    value['source_topic'] = msg.topic()
                     callback(value)
                 except Exception as e:
                     self.logger.error(f'Could not execute callback, Error: {str(e)}')

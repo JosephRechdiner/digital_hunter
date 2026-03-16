@@ -1,7 +1,7 @@
 from logging import Logger
 import os
 
-class ProcessorConfig:
+class Config:
     """
     Acts as config loader and validator 
     """
