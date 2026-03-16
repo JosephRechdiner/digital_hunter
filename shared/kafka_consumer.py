@@ -22,7 +22,7 @@ class KafkaConsumer:
             log_event(level='INFO', message='Consumer connection has made successfuly')
             self.logger.info(f'Consumer connection has made successfuly')
         except Exception as e:
-            log_event(level='INFO', message='Consumer connection has failed')
+            log_event(level='ERROR', message='Consumer connection has failed')
             self.logger.exception(f'Consumer connection has failed, Error: {str(e)}')
             raise
     
