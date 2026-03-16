@@ -9,7 +9,6 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger('intel-service')
 
 def main():
-    logger = logger
     config = Config(logger=logger)
     config.validate()
 

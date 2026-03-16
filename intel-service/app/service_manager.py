@@ -25,15 +25,19 @@ class ServiceManager:
             log_event(level='ERROR', message='Data must be a dictionary')
             self.logger.error(f'Data must be a dictionary, got: {str(type(event))}')
             return
-
+        
         # Pydantic validation
         try:
             pydantic_validated_event = IntelData(**event)
         except Exception as e:
-            self.producer.send_to_kafka(topic='intel_signals_dlq', event=pydantic_validated_event)
+            self.producer.send_to_kafka(topic='intel_signals_dlq', event=event)
             log_event(level='ERROR', message='Could not validate data types')
             self.logger.error(f'Could not validate data types, Error: {str(e)}')
+            return
         
+        # Converting to python object
+        event = pydantic_validated_event.model_dump()
+
         # Checking if entity has destroyed
         if self.mongo_manager.check_if_destroyed(
             database_name='digital_hunter',
@@ -44,9 +48,6 @@ class ServiceManager:
             log_event(level='ERROR', message='Entity is already destroyed')
             self.logger.error('Entity is already destroyed')
             return
-
-        # Converting to python object
-        event = pydantic_validated_event.model_dump()
         
         # Getting latests document with same entity id, 
         previous_document = self.mongo_manager.get_previous_document_by_entity_id(
@@ -56,22 +57,22 @@ class ServiceManager:
             )
         
         # If its the first time
-        if not previous_document:
+        if previous_document is None:
             event['priority_level'] = 99
-
-        # If its not the first time, claculating distance
-        event['distance'] = haversine_km(
-            lat1=previous_document['reported_lat'],
-            lon1=previous_document['reported_lon'],
-            lat2=event['reported_lat'],
-            lon2=event['reported_lon']
-        )
-        log_event(level='DEBUG', message='distance has been calculated')
-        self.logger.info('distance has been calculated')
+        else:
+            # If its not the first time, claculating distance
+            event['distance'] = haversine_km(
+                lat1=previous_document['reported_lat'],
+                lon1=previous_document['reported_lon'],
+                lat2=event['reported_lat'],
+                lon2=event['reported_lon']
+            )
+            log_event(level='DEBUG', message='Distance has been calculated')
+            self.logger.info('Distance has been calculated')
 
         # Saving into mongo
         self.mongo_manager.insert_document(
-            database_name='digital_hunter', 
+            database_name='digital_hunter',
             collection_name='intel_collection',
             document=event
         )

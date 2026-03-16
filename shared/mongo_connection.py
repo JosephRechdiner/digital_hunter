@@ -52,3 +52,12 @@ class MongoManager:
         database = self.client[database_name]
         collection = database[collection_name]
         return list(collection.find({'entity_id': entity_id, 'result': 'destroyed'}, {'_id': 0}))
+    
+
+    def get_previous_document_by_entity_id(self, database_name: str, collection_name: str, entity_id: str):
+        database = self.client[database_name]
+        collection = database[collection_name]
+        res = list(collection.find({'entity_id': entity_id}, {'_id': 0}).sort({'timestamp': -1}).limit(1))
+        if res:
+            return res[0]
+        return None

@@ -33,28 +33,34 @@ services:
     depends_on:
       - kafka
 
-  # elasticsearch:
-  #   image: docker.elastic.co/elasticsearch/elasticsearch:8.1.1
-  #   container_name: elasticsearch
-  #   ports:
-  #     - "9200:9200"
-  #   environment:
-  #     - ES_JAVA_OPTS=-Xms512m -Xmx512m
-  #     - discovery.type=single-node
-  #     - xpack.security.enrollment.enabled=true
-  #   volumes:
-  #     - esdata:/usr/share/elasticsearch/data
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.12.0
+    container_name: elasticsearch
+    ports:
+      - "9200:9200"
+    environment:
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+    volumes:
+      - esdata:/usr/share/elasticsearch/data
 
-  # kibana:
-  #   image: docker.elastic.co/kibana/kibana:8.1.1
-  #   container_name: kibana
-  #   ports:
-  #     - "5601:5601"
-  #   environment:
-  #     - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
-  #     - xpack.security.enabled=true
-  #   depends_on:
-  #     - elasticsearch
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.12.0
+    container_name: kibana
+    ports:
+      - "5601:5601"
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    depends_on:
+      - elasticsearch
+
+  mongo:
+    image: mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - data:/data/db
 
   ingestion-service:
     build: 
@@ -64,6 +70,46 @@ services:
     depends_on:
       - kafka
 
+  intel-service:
+    build: 
+      context: .
+      dockerfile: ./intel-service/Dockerfile
+    restart: always
+    environment:
+      - BOOTSTRAP_SERVERS=kafka:9092
+      - MONGO_URI=mongodb://mongo:27017
+      - GROUP_ID='intel-team'
+    depends_on:
+      - kafka
+      - mongo
+
+  damage-service:
+    build: 
+      context: .
+      dockerfile: ./damage-service/Dockerfile
+    restart: always
+    environment:
+      - BOOTSTRAP_SERVERS=kafka:9092
+      - MONGO_URI=mongodb://mongo:27017
+      - GROUP_ID='damage-team'
+    depends_on:
+      - kafka
+      - mongo
+
+  attack-service:
+    build: 
+      context: .
+      dockerfile: ./attack-service/Dockerfile
+    restart: always
+    environment:
+      - BOOTSTRAP_SERVERS=kafka:9092
+      - MONGO_URI=mongodb://mongo:27017
+      - GROUP_ID='attack-team'
+    depends_on:
+      - kafka
+      - mongo
+
 volumes:
   kafka_kraft:
   esdata:
+  data:

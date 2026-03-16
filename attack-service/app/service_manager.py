@@ -32,6 +32,7 @@ class ServiceManager:
         except Exception as e:
             log_event(level='ERROR', message='Could not validate data types')
             self.logger.error(f'Could not validate data types, Error: {str(e)}')
+            return
 
         # Converting to python object
         event = pydantic_validated_event.model_dump()
