@@ -6,7 +6,7 @@ class IntelData(BaseModel):
     Acts as Model for all Intel documents
     """
     timestamp: str = Field(..., description=f'The moment when the signal has been collected')
-    id_signal: str = Field(..., description=f'The signal id')
+    signal_id: str = Field(..., description=f'The signal id')
     entity_id: str = Field(..., description=f'The entity id')
     reported_lat: float = Field(..., description=f'Coordinates - lat - Width')
     reported_lon: float = Field(..., description=f'Coordinates - lon - Length')
